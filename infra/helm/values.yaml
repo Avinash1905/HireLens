@@ -1,0 +1,53 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/hirelens/hirelens
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8000
+
+ingress:
+  enabled: false
+  className: nginx
+  hosts:
+    - host: hirelens.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+
+env:
+  HIRELENS_ENV: production
+  HIRELENS_LOG_JSON: "true"
+  HIRELENS_LOG_REDACT_PII: "true"
+  HIRELENS_RATE_LIMIT_RPM: "120"
+  HIRELENS_RATE_LIMIT_BURST: "30"
+  HIRELENS_CORS_ORIGINS: "https://hirelens.example.com"
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+
+podSecurityContext:
+  runAsNonRoot: true
+  fsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
